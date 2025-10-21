@@ -63,16 +63,20 @@ class ServiceCache:
         self.contexts = {}
         self.ref = weakref.ref(self)
 
-    def __del__(self):
-        # try to remove the finalizers from the contexts incase the context
-        # is still alive, there's no sense in having a weakref attached to it
-        # now that the cache is dead
-        for ctx_id, ctx_cache in self.contexts.items():
-            finalizer = ctx_cache.lookup(
-                (), IContextFinalizer, name='', default=_marker
-            )
-            if finalizer is not _marker:  # pragma: no cover
-                finalizer.detach()
+    def register_singleton(self, service, iface_or_type=Interface, *, context=None, name=''):
+        """
+        Register a singleton instance.
+
+        The singleton is global to all containers created from this registry.
+        Any container created by this registry will receive the same instance.
+
+        Functionally, the singleton is wrapped in a factory that always
+        returns the same instance when invoked. See :meth:`.register_factory`
+        for information on the parameters.
+
+        """
+        factory = SingletonServiceWrapper(service)
+        self.register_factory(factory, iface_or_type, context=context, name=name)
 
     def get(self, context):
         ctx_id = id(context)
