@@ -368,9 +368,7 @@ class ServiceRegistry:
             (IServiceFactory, context_iface), iface, name, info
         )
 
-    def register_singleton(
-        self, service, iface_or_type=Interface, *, context=None, name=''
-    ):
+    def register_singleton(self, service, iface_or_type=Interface, *, context=None, name=''):
         """
         Register a singleton instance.
 
@@ -382,10 +380,10 @@ class ServiceRegistry:
         for information on the parameters.
 
         """
-        service_factory = SingletonServiceWrapper(service)
-        return self.register_factory(
-            service_factory, iface_or_type, context=context, name=name
-        )
+        def singleton_factory():
+            return service
+    
+        return self.register_factory(singleton_factory, iface_or_type, context=context, name=name)
 
     def find_factory(self, iface_or_type=Interface, *, context=None, name=''):
         """
