@@ -71,8 +71,6 @@ class ServiceCache:
             finalizer = ctx_cache.lookup(
                 (), IContextFinalizer, name='', default=_marker
             )
-            if finalizer is not _marker:  # pragma: no cover
-                finalizer.detach()
 
     def get(self, context):
         ctx_id = id(context)
