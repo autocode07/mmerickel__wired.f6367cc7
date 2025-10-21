@@ -137,46 +137,6 @@ class ServiceContainer:
             factories=self.factories, cache=self.cache, context=context
         )
 
-    def set(
-        self, service, iface_or_type=Interface, *, context=Interface, name=''
-    ):
-        """
-        Add a service instance to the container.
-
-        Upon success, ``service`` will be returned for any uncached lookups.
-
-        If this service registration would affect a previously-cached lookup
-        then it will raise a ``ValueError``.
-
-        :param service: A service instance to cache.
-        :param iface_or_type: A class or ``zope.interface.Interface`` object
-            defining the interface of the service. Defaults to
-            ``zope.interface.Interface`` to match any requested interface.
-        :param context: A class or ``zope.interface.Interface`` object
-            defining the type of :attr:`.context` required in order to use
-            the factory. Defaults to ``zope.interface.Interface`` to match
-            any context.
-        :param str name: An identifier for the service.
-
-        """
-        iface = _iface_for_type(iface_or_type)
-        context_iface = _iface_for_context(context)
-        cache = self.cache.get(None)
-
-        inst = cache.lookup(
-            (IServiceInstance, context_iface),
-            iface,
-            name=name,
-            default=_marker,
-        )
-        if inst is not _marker:
-            raise ValueError(
-                'a service instance is already cached that would conflict '
-                'with this registration'
-            )
-
-        cache.register((IServiceInstance, context_iface), iface, name, service)
-
     def get(
         self,
         iface_or_type=Interface,
