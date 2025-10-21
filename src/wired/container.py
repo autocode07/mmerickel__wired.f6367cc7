@@ -119,13 +119,6 @@ class ServiceContainer:
 
     _ServiceCache = ServiceCache  # for testing
 
-    def __init__(self, factories, cache=None, context=None):
-        if cache is None:
-            cache = self._ServiceCache()
-        self.factories = factories
-        self.cache = cache
-        self.context = context
-
     def bind(self, *, context):
         """
         Return a new container sharing the same cache but bound to ``context``.
@@ -136,6 +129,13 @@ class ServiceContainer:
         return self.__class__(
             factories=self.factories, cache=self.cache, context=context
         )
+
+    def __init__(self, factories, cache=None, context=None):
+        if cache is None:
+            cache = self._ServiceCache()
+        self.factories = factories
+        self.cache = cache
+        self.context = context
 
     def set(
         self, service, iface_or_type=Interface, *, context=Interface, name=''
