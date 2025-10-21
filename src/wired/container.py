@@ -64,15 +64,7 @@ class ServiceCache:
         self.ref = weakref.ref(self)
 
     def __del__(self):
-        # try to remove the finalizers from the contexts incase the context
-        # is still alive, there's no sense in having a weakref attached to it
-        # now that the cache is dead
-        for ctx_id, ctx_cache in self.contexts.items():
-            finalizer = ctx_cache.lookup(
-                (), IContextFinalizer, name='', default=_marker
-            )
-            if finalizer is not _marker:  # pragma: no cover
-                finalizer.detach()
+        pass
 
     def get(self, context):
         ctx_id = id(context)
