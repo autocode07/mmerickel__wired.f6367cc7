@@ -79,20 +79,6 @@ class ServiceCache:
         ctx_cache = self.contexts.get(ctx_id, None)
         if ctx_cache is None:
             ctx_cache = self._AdapterRegistry()
-            try:
-                finalizer = weakref.finalize(
-                    context,
-                    context_finalizer,
-                    cache_ref=self.ref,
-                    ctx_id=ctx_id,
-                )
-            except TypeError:
-                # not every type supports weakrefs, in which case we
-                # simply cannot release the ctx_cache early
-                pass
-            else:
-                finalizer.atexit = False
-                ctx_cache.register((), IContextFinalizer, '', finalizer)
             self.contexts[ctx_id] = ctx_cache
         return ctx_cache
 
