@@ -211,9 +211,7 @@ class ServiceContainer:
             return proxy.get(iface_or_type, name=name, default=default)
 
         context = self.context
-        iface = _iface_for_type(iface_or_type)
         context_iface = providedBy(context)
-        cache = self.cache.get(context)
 
         inst = cache.lookup(
             (IServiceInstance, context_iface),
@@ -228,12 +226,6 @@ class ServiceContainer:
         # see if there is one registered for context=None before falling
         # back to factories, this would normally be from a call to .set()
         if context is not None:
-            inst = self.cache.get(None).lookup(
-                (IServiceInstance, context_iface),
-                iface,
-                name=name,
-                default=_marker,
-            )
             if inst is not _marker:
                 return inst
 
@@ -249,7 +241,6 @@ class ServiceContainer:
         # to see if there is one registered for context=None by hiding
         # the current context for the remainder of the lookup
         if not svc_info.wants_context and context is not None:
-            proxy = self.bind(context=None)
             return proxy.get(iface_or_type, name=name, default=default)
 
         inst = svc_info.factory(self)
